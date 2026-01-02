@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumina - 笔记管理</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- 头部 -->
+    <header class="popup-header">
+      <h1 class="popup-title">✨ Lumina</h1>
+      <div class="popup-stats">
+        <span id="stats-text">加载中...</span>
+      </div>
+    </header>
+
+    <!-- 工具栏 -->
+    <div class="popup-toolbar">
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="🔍 搜索笔记...">
+      </div>
+      <div class="view-switcher">
+        <button class="view-btn active" data-view="tree" title="树形视图">🌳</button>
+        <button class="view-btn" data-view="list" title="列表视图">📋</button>
+        <button class="view-btn" data-view="compact" title="紧凑视图">📦</button>
+      </div>
+    </div>
+
+    <!-- 筛选器 -->
+    <div class="popup-filters">
+      <select id="color-filter">
+        <option value="">全部颜色</option>
+        <option value="yellow">黄色</option>
+        <option value="green">绿色</option>
+        <option value="blue">蓝色</option>
+        <option value="pink">粉色</option>
+      </select>
+      <select id="sort-filter">
+        <option value="time-desc">时间 ↓</option>
+        <option value="time-asc">时间 ↑</option>
+        <option value="page">按页面</option>
+      </select>
+    </div>
+
+    <!-- 笔记列表容器 -->
+    <div class="popup-content">
+      <div id="highlights-container" class="highlights-container">
+        <div class="loading">加载中...</div>
+      </div>
+    </div>
+
+    <!-- 底部操作栏 -->
+    <footer class="popup-footer">
+      <button id="export-btn" class="footer-btn">导出</button>
+      <button id="import-btn" class="footer-btn">导入</button>
+      <button id="settings-btn" class="footer-btn">设置</button>
+    </footer>
+  </div>
+
+  <script src="../src/utils/storage.js"></script>
+  <script src="../src/utils/url.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
+

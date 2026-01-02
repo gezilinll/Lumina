@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumina 设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="options-container">
+    <header class="options-header">
+      <h1>⚙️ Lumina 设置</h1>
+    </header>
+
+    <main class="options-content">
+      <!-- 默认颜色设置 -->
+      <section class="options-section">
+        <h2>默认高亮颜色</h2>
+        <div class="color-options">
+          <label class="color-option">
+            <input type="radio" name="defaultColor" value="yellow">
+            <span class="color-dot" style="background-color: #FFEB3B;"></span>
+            <span>黄色</span>
+          </label>
+          <label class="color-option">
+            <input type="radio" name="defaultColor" value="green">
+            <span class="color-dot" style="background-color: #4CAF50;"></span>
+            <span>绿色</span>
+          </label>
+          <label class="color-option">
+            <input type="radio" name="defaultColor" value="blue">
+            <span class="color-dot" style="background-color: #2196F3;"></span>
+            <span>蓝色</span>
+          </label>
+          <label class="color-option">
+            <input type="radio" name="defaultColor" value="pink">
+            <span class="color-dot" style="background-color: #E91E63;"></span>
+            <span>粉色</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 自动高亮 -->
+      <section class="options-section">
+        <h2>自动高亮</h2>
+        <label class="switch">
+          <input type="checkbox" id="autoHighlight">
+          <span class="slider"></span>
+          <span class="switch-label">访问页面时自动显示已保存的高亮</span>
+        </label>
+      </section>
+
+      <!-- 数据管理 -->
+      <section class="options-section">
+        <h2>数据管理</h2>
+        <div class="data-actions">
+          <button id="export-all-btn" class="action-btn">导出所有数据</button>
+          <button id="import-all-btn" class="action-btn">导入数据</button>
+          <button id="clear-all-btn" class="action-btn danger">清除所有数据</button>
+        </div>
+        <input type="file" id="import-file" accept=".json" style="display: none;">
+      </section>
+
+      <!-- 关于 -->
+      <section class="options-section">
+        <h2>关于</h2>
+        <p>Lumina v1.0.0</p>
+        <p>网页笔记高亮插件</p>
+      </section>
+    </main>
+
+    <footer class="options-footer">
+      <button id="save-btn" class="save-btn">保存设置</button>
+    </footer>
+  </div>
+
+  <script src="../src/utils/storage.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
+

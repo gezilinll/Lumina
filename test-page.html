@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumina 测试页面</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      line-height: 1.8;
+    }
+    h1 {
+      color: #667eea;
+    }
+    p {
+      margin-bottom: 20px;
+      font-size: 16px;
+    }
+    .highlight-area {
+      background: #f5f5f5;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌟 Lumina 测试页面</h1>
+  
+  <p>
+    欢迎使用 Lumina 网页笔记高亮插件！这个页面用于测试插件的各项功能。
+  </p>
+
+  <div class="highlight-area">
+    <h2>测试区域 1</h2>
+    <p>
+      这是第一段测试文本。请尝试框选这段文字，应该会出现高亮工具栏。
+      工具栏上有四种颜色可供选择：黄色、绿色、蓝色和粉色。
+      选择一种颜色后，文本会被高亮标记。
+    </p>
+    <p>
+      高亮创建后，刷新页面，高亮应该会自动恢复显示。
+      点击已高亮的文本，可以编辑或删除高亮。
+    </p>
+  </div>
+
+  <div class="highlight-area">
+    <h2>测试区域 2</h2>
+    <p>
+      这是第二段测试文本。你可以在不同的段落创建多个高亮。
+      Lumina 支持在同一页面创建任意数量的高亮笔记。
+    </p>
+    <p>
+      点击浏览器工具栏上的 Lumina 图标，可以查看所有的笔记。
+      在弹窗中可以搜索、筛选和管理所有笔记。
+    </p>
+  </div>
+
+  <div class="highlight-area">
+    <h2>测试区域 3 - 长文本</h2>
+    <p>
+      人工智能（Artificial Intelligence，AI）是计算机科学的一个分支，
+      它企图了解智能的实质，并生产出一种新的能以人类智能相似的方式做出反应的智能机器。
+      该领域的研究包括机器人、语言识别、图像识别、自然语言处理和专家系统等。
+    </p>
+    <p>
+      自从人工智能诞生以来，理论和技术日益成熟，应用领域也不断扩大。
+      可以设想，未来人工智能带来的科技产品，将会是人类智慧的"容器"。
+      人工智能可以对人的意识、思维的信息过程进行模拟。
+    </p>
+  </div>
+
+  <h2>📋 测试清单</h2>
+  <ul>
+    <li>✅ 框选文本，检查是否出现高亮工具栏</li>
+    <li>✅ 点击颜色按钮，检查文本是否被高亮</li>
+    <li>✅ 点击取消按钮（✕），检查工具栏是否关闭</li>
+    <li>✅ 刷新页面，检查高亮是否自动恢复</li>
+    <li>✅ 点击已高亮的文本，检查是否出现编辑菜单</li>
+    <li>✅ 点击插件图标，查看笔记列表</li>
+    <li>✅ 在不同位置创建多个高亮</li>
+    <li>✅ 使用搜索和筛选功能</li>
+  </ul>
+
+  <h2>🐛 调试说明</h2>
+  <p>
+    如果遇到问题，请：
+  </p>
+  <ol>
+    <li>右键点击页面，选择"检查"</li>
+    <li>打开"Console"标签</li>
+    <li>查看是否有 [Lumina] 开头的日志信息</li>
+    <li>日志会显示插件的运行状态和可能的错误</li>
+  </ol>
+
+  <script>
+    console.log('%c[测试页面] Lumina 测试页面已加载', 'color: #667eea; font-weight: bold');
+    console.log('[测试页面] 请打开浏览器控制台查看 Lumina 的运行日志');
+  </script>
+</body>
+</html>
+
