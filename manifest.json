@@ -5,6 +5,7 @@
   "description": "网页高亮插件 - 轻松标记和保存网页中的重要信息",
   "permissions": [
     "storage",
+    "unlimitedStorage",
     "activeTab"
   ],
   "host_permissions": [

@@ -1,155 +1,230 @@
 /**
- * Lumina v2 - 内容样式
+ * Lumina - 内容样式
+ * 精致的高亮和工具栏设计
  */
 
-/* 高亮样式 */
+/* 高亮样式 - 更自然的高亮效果 */
 .lumina-highlight {
   cursor: pointer;
-  border-radius: 2px;
-  padding: 0 1px;
+  border-radius: 3px;
+  padding: 1px 2px;
+  margin: -1px -2px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-  transition: filter 0.15s ease;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.lumina-highlight::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: inherit;
+  filter: brightness(0.85);
+  border-radius: 0 0 3px 3px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
 }
 
 .lumina-highlight:hover {
-  filter: brightness(0.92);
+  filter: brightness(0.95) saturate(1.1);
 }
 
-/* 工具栏 */
+.lumina-highlight:hover::after {
+  opacity: 1;
+}
+
+/* 工具栏 - 玻璃态设计 */
 .lumina-toolbar {
   position: fixed;
   z-index: 2147483647;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px 8px;
-  background: #ffffff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  gap: 6px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 12px;
+  box-shadow: 
+    0 4px 24px rgba(0, 0, 0, 0.12),
+    0 1px 3px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  animation: lumina-fade-in 0.15s ease;
+  animation: lumina-pop-in 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* 颜色按钮 */
+/* 颜色按钮 - 带光泽效果 */
 .lumina-color-btn {
-  width: 24px;
-  height: 24px;
-  border: 2px solid transparent;
+  width: 28px;
+  height: 28px;
+  border: none;
   border-radius: 50%;
   cursor: pointer;
-  transition: transform 0.1s ease, border-color 0.1s ease;
+  transition: all 0.15s ease;
   padding: 0;
   margin: 0;
+  position: relative;
+  box-shadow: 
+    0 2px 4px rgba(0, 0, 0, 0.1),
+    inset 0 1px 2px rgba(255, 255, 255, 0.4);
+}
+
+.lumina-color-btn::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  width: 8px;
+  height: 4px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.6) 0%, transparent 100%);
+  border-radius: 50%;
 }
 
 .lumina-color-btn:hover {
-  transform: scale(1.15);
-  border-color: rgba(0, 0, 0, 0.3);
+  transform: scale(1.15) translateY(-2px);
+  box-shadow: 
+    0 4px 12px rgba(0, 0, 0, 0.15),
+    inset 0 1px 2px rgba(255, 255, 255, 0.4);
+}
+
+.lumina-color-btn:active {
+  transform: scale(1.05);
 }
 
 /* 取消按钮 */
 .lumina-cancel-btn {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border: none;
   border-radius: 50%;
-  background: #f5f5f5;
-  color: #666;
+  background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+  color: #64748b;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-left: 4px;
   padding: 0;
-  transition: background-color 0.1s ease;
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .lumina-cancel-btn:hover {
-  background: #e0e0e0;
+  background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
+  color: #ef4444;
+  transform: rotate(90deg);
 }
 
-/* 菜单 */
+/* 菜单 - 精致卡片风格 */
 .lumina-menu {
   position: fixed;
   z-index: 2147483647;
-  min-width: 140px;
+  min-width: 160px;
   padding: 8px;
-  background: #ffffff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 14px;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.08);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  animation: lumina-fade-in 0.15s ease;
+  animation: lumina-pop-in 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .lumina-menu-section {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 0;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  transition: background 0.15s ease;
+}
+
+.lumina-menu-section:hover {
+  background: #f8fafc;
 }
 
 .lumina-menu-label {
   font-size: 12px;
-  color: #666;
-  min-width: 32px;
+  font-weight: 500;
+  color: #64748b;
+  min-width: 36px;
 }
 
 .lumina-color-options {
   display: flex;
-  gap: 4px;
+  gap: 6px;
 }
 
 .lumina-color-option {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border: 2px solid transparent;
   border-radius: 50%;
   cursor: pointer;
   padding: 0;
-  transition: transform 0.1s ease, border-color 0.1s ease;
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .lumina-color-option:hover {
-  transform: scale(1.15);
-  border-color: rgba(0, 0, 0, 0.3);
+  transform: scale(1.2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .lumina-menu-divider {
   height: 1px;
-  background: #e0e0e0;
-  margin: 8px 0;
+  background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+  margin: 6px 10px;
 }
 
 .lumina-menu-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
-  padding: 8px 12px;
+  padding: 10px 12px;
   border: none;
-  border-radius: 4px;
+  border-radius: 8px;
   background: transparent;
   font-size: 13px;
-  color: #333;
+  font-weight: 500;
+  color: #475569;
   cursor: pointer;
   text-align: left;
-  transition: background-color 0.1s ease;
+  transition: all 0.15s ease;
 }
 
 .lumina-menu-btn:hover {
-  background: #f5f5f5;
+  background: #f1f5f9;
 }
 
 .lumina-delete-btn:hover {
-  background: #ffebee;
-  color: #d32f2f;
+  background: #fef2f2;
+  color: #dc2626;
 }
 
 /* 动画 */
+@keyframes lumina-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(-8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 @keyframes lumina-fade-in {
   from {
     opacity: 0;
@@ -160,4 +235,3 @@
     transform: translateY(0);
   }
 }
-

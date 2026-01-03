@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Lumina 图标预览</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1a1a2e;
+      color: #fff;
+      padding: 40px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 40px;
+      color: #fff;
+    }
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .icon-card {
+      background: #16213e;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .icon-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+    .icon-name {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #e94560;
+    }
+    .icon-sizes {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .icon-size {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .icon-size img {
+      background: #fff;
+      border-radius: 8px;
+      padding: 4px;
+    }
+    .icon-size span {
+      font-size: 11px;
+      color: #888;
+      margin-top: 6px;
+    }
+    .choose-btn {
+      margin-top: 16px;
+      padding: 10px 24px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .choose-btn:hover {
+      opacity: 0.9;
+    }
+    .note {
+      text-align: center;
+      margin-top: 40px;
+      color: #888;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎨 选择你喜欢的图标风格</h1>
+  
+  <div class="icon-grid">
+    <div class="icon-card">
+      <div class="icon-name">1. 荧光笔风格</div>
+      <div class="icon-sizes">
+        <div class="icon-size">
+          <img src="assets/icons/options/highlighter_128.png" width="64" height="64">
+          <span>128px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/options/highlighter_48.png" width="48" height="48">
+          <span>48px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/options/highlighter_32.png" width="32" height="32">
+          <span>32px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/options/highlighter_16.png" width="16" height="16">
+          <span>16px</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-name">2. 圆形标记风格</div>
+      <div class="icon-sizes">
+        <div class="icon-size">
+          <img src="assets/icons/options/circle_128.png" width="64" height="64">
+          <span>128px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/options/circle_48.png" width="48" height="48">
+          <span>48px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/options/circle_32.png" width="32" height="32">
+          <span>32px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/options/circle_16.png" width="16" height="16">
+          <span>16px</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-name">3. 书签风格</div>
+      <div class="icon-sizes">
+        <div class="icon-size">
+          <img src="assets/icons/options/bookmark_128.png" width="64" height="64">
+          <span>128px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/options/bookmark_48.png" width="48" height="48">
+          <span>48px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/options/bookmark_32.png" width="32" height="32">
+          <span>32px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/options/bookmark_16.png" width="16" height="16">
+          <span>16px</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-name">4. 灯泡/亮点风格</div>
+      <div class="icon-sizes">
+        <div class="icon-size">
+          <img src="assets/icons/options/light_128.png" width="64" height="64">
+          <span>128px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/options/light_48.png" width="48" height="48">
+          <span>48px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/options/light_32.png" width="32" height="32">
+          <span>32px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/options/light_16.png" width="16" height="16">
+          <span>16px</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-name">5. 简约高亮线风格</div>
+      <div class="icon-sizes">
+        <div class="icon-size">
+          <img src="assets/icons/options/minimal_128.png" width="64" height="64">
+          <span>128px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/options/minimal_48.png" width="48" height="48">
+          <span>48px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/options/minimal_32.png" width="32" height="32">
+          <span>32px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/options/minimal_16.png" width="16" height="16">
+          <span>16px</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="icon-card">
+      <div class="icon-name">当前使用</div>
+      <div class="icon-sizes">
+        <div class="icon-size">
+          <img src="assets/icons/icon128.png" width="64" height="64">
+          <span>128px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/icon48.png" width="48" height="48">
+          <span>48px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/icon32.png" width="32" height="32">
+          <span>32px</span>
+        </div>
+        <div class="icon-size">
+          <img src="assets/icons/icon16.png" width="16" height="16">
+          <span>16px</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">告诉我你喜欢哪个数字（1-5），我会应用它</p>
+</body>
+</html>
+
