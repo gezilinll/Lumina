@@ -11,6 +11,7 @@
   let menu = null;
   let currentRange = null;
   let currentHighlightId = null;
+  let isEnabled = true;
 
   // 颜色配置
   const COLORS = ['yellow', 'green', 'blue', 'pink'];
@@ -19,6 +20,14 @@
    * 初始化
    */
   async function init() {
+    // 检查当前页面是否启用高亮功能
+    isEnabled = await window.LuminaStorage.isURLEnabled(window.location.href);
+    
+    if (!isEnabled) {
+      console.log('[Lumina] 当前页面已禁用高亮功能');
+      return;
+    }
+    
     // 加载并恢复高亮
     await restoreHighlights();
 

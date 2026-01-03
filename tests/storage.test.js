@@ -97,5 +97,59 @@ describe('LuminaStorage', () => {
       expect(Object.keys(all)).toHaveLength(2);
     });
   });
+
+  describe('isURLEnabled', () => {
+    test('模式all应该返回true', async () => {
+      await window.LuminaStorage.saveSettings({ enableMode: 'all' });
+      
+      const result = await window.LuminaStorage.isURLEnabled('https://example.com/page');
+      expect(result).toBe(true);
+    });
+
+    test('模式none应该返回false', async () => {
+      await window.LuminaStorage.saveSettings({ enableMode: 'none' });
+      
+      const result = await window.LuminaStorage.isURLEnabled('https://example.com/page');
+      expect(result).toBe(false);
+    });
+
+    test('模式selective - 在允许列表中应该返回true', async () => {
+      await window.LuminaStorage.saveSettings({
+        enableMode: 'selective',
+        allowList: ['https://example.com/'],
+        blockList: []
+      });
+      
+      const result = await window.LuminaStorage.isURLEnabled('https://example.com/page');
+      expect(result).toBe(true);
+    });
+
+    test('模式selective - 不在任何列表中应该返回false', async () => {
+      await window.LuminaStorage.saveSettings({
+        enableMode: 'selective',
+        allowList: ['https://other.com/'],
+        blockList: []
+      });
+      
+      const result = await window.LuminaStorage.isURLEnabled('https://example.com/page');
+      expect(result).toBe(false);
+    });
+
+    test('模式selective - 禁止列表优先级高于允许列表', async () => {
+      await window.LuminaStorage.saveSettings({
+        enableMode: 'selective',
+        allowList: ['https://example.com/'],
+        blockList: ['https://example.com/private/']
+      });
+      
+      // 普通页面应该允许
+      const allowed = await window.LuminaStorage.isURLEnabled('https://example.com/page');
+      expect(allowed).toBe(true);
+      
+      // 禁止的页面应该拒绝
+      const blocked = await window.LuminaStorage.isURLEnabled('https://example.com/private/secret');
+      expect(blocked).toBe(false);
+    });
+  });
 });
 

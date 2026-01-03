@@ -102,7 +102,10 @@ window.LuminaStorage = {
   async getSettings() {
     const result = await chrome.storage.local.get('settings');
     return result.settings || {
-      defaultColor: 'yellow'
+      defaultColor: 'yellow',
+      enableMode: 'all',  // 'all' | 'selective' | 'none'
+      allowList: [],      // 允许的URL前缀列表
+      blockList: []       // 禁止的URL前缀列表（优先级高于允许）
     };
   },
 
@@ -111,6 +114,48 @@ window.LuminaStorage = {
    */
   async saveSettings(settings) {
     await chrome.storage.local.set({ settings });
+  },
+
+  /**
+   * 检查URL是否启用高亮功能
+   */
+  async isURLEnabled(url) {
+    const settings = await this.getSettings();
+    
+    // 模式：所有页面关闭
+    if (settings.enableMode === 'none') {
+      return false;
+    }
+    
+    // 模式：所有页面开启
+    if (settings.enableMode === 'all') {
+      return true;
+    }
+    
+    // 模式：选择性开启
+    if (settings.enableMode === 'selective') {
+      const blockList = settings.blockList || [];
+      const allowList = settings.allowList || [];
+      
+      // 禁止列表优先级更高
+      for (const pattern of blockList) {
+        if (pattern && url.startsWith(pattern)) {
+          return false;
+        }
+      }
+      
+      // 检查允许列表
+      for (const pattern of allowList) {
+        if (pattern && url.startsWith(pattern)) {
+          return true;
+        }
+      }
+      
+      // 不在任何列表中，默认禁用
+      return false;
+    }
+    
+    return true;
   }
 };
 

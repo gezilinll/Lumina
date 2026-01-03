@@ -21,7 +21,7 @@
     }
 
     .container {
-      max-width: 600px;
+      max-width: 640px;
       margin: 0 auto;
     }
 
@@ -59,6 +59,11 @@
       border-bottom: none;
     }
 
+    .setting-row.column {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
     .setting-label {
       font-size: 14px;
       color: #444;
@@ -92,6 +97,176 @@
       border-color: #333;
     }
 
+    /* 模式选择 */
+    .mode-options {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mode-option {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .mode-option:hover {
+      border-color: #bbb;
+    }
+
+    .mode-option.selected {
+      border-color: #6366f1;
+      background: #f0f0ff;
+    }
+
+    .mode-option .mode-icon {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .mode-option .mode-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .mode-option .mode-desc {
+      font-size: 11px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    /* 规则列表 */
+    .rules-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #eee;
+    }
+
+    .rules-section.hidden {
+      display: none;
+    }
+
+    .rules-group {
+      margin-bottom: 16px;
+    }
+
+    .rules-group-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: #555;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rules-group-title .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .badge-allow {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .badge-block {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .rule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rule-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #f8f8f8;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: monospace;
+    }
+
+    .rule-item .rule-text {
+      flex: 1;
+      color: #555;
+      word-break: break-all;
+    }
+
+    .rule-item .rule-delete {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: #bbb;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.15s ease;
+    }
+
+    .rule-item .rule-delete:hover {
+      background: #ffebee;
+      color: #e53935;
+    }
+
+    .add-rule {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .add-rule input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: monospace;
+    }
+
+    .add-rule input:focus {
+      outline: none;
+      border-color: #6366f1;
+    }
+
+    .add-rule button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #6366f1;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .add-rule button:hover {
+      background: #4f46e5;
+    }
+
+    .empty-rules {
+      padding: 12px;
+      text-align: center;
+      color: #999;
+      font-size: 12px;
+      background: #fafafa;
+      border-radius: 6px;
+    }
+
     .btn {
       padding: 10px 20px;
       border: none;
@@ -116,6 +291,7 @@
       margin-top: 8px;
       opacity: 0;
       transition: opacity 0.2s ease;
+      text-align: center;
     }
 
     .status.show {
@@ -152,6 +328,61 @@
     </div>
 
     <div class="card">
+      <div class="card-title">页面规则</div>
+      
+      <div class="setting-row column">
+        <div>
+          <div class="setting-label">启用模式</div>
+          <div class="setting-hint">控制在哪些页面上启用高亮功能</div>
+        </div>
+        
+        <div class="mode-options" id="modeOptions">
+          <div class="mode-option" data-mode="all">
+            <div class="mode-icon">🌐</div>
+            <div class="mode-name">所有页面</div>
+            <div class="mode-desc">在所有网页启用</div>
+          </div>
+          <div class="mode-option" data-mode="selective">
+            <div class="mode-icon">📋</div>
+            <div class="mode-name">按规则</div>
+            <div class="mode-desc">自定义规则</div>
+          </div>
+          <div class="mode-option" data-mode="none">
+            <div class="mode-icon">🚫</div>
+            <div class="mode-name">全部关闭</div>
+            <div class="mode-desc">暂停功能</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-section hidden" id="rulesSection">
+        <div class="rules-group">
+          <div class="rules-group-title">
+            允许列表 <span class="badge badge-allow">允许</span>
+          </div>
+          <div class="setting-hint" style="margin-bottom: 8px;">匹配这些前缀的页面将启用高亮</div>
+          <div class="rule-list" id="allowList"></div>
+          <div class="add-rule">
+            <input type="text" id="allowInput" placeholder="例如：https://example.com/">
+            <button id="addAllowBtn">添加</button>
+          </div>
+        </div>
+
+        <div class="rules-group">
+          <div class="rules-group-title">
+            禁止列表 <span class="badge badge-block">优先</span>
+          </div>
+          <div class="setting-hint" style="margin-bottom: 8px;">匹配这些前缀的页面将禁用高亮（优先级高于允许）</div>
+          <div class="rule-list" id="blockList"></div>
+          <div class="add-rule">
+            <input type="text" id="blockInput" placeholder="例如：https://example.com/private/">
+            <button id="addBlockBtn">添加</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
       <div class="card-title">数据管理</div>
       
       <div class="setting-row">
@@ -173,4 +404,3 @@
   <script src="options.js"></script>
 </body>
 </html>
-
