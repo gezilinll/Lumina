@@ -41,24 +41,40 @@
 
   /**
    * 恢复页面上的高亮
+   * @param {number} retryCount 重试次数
    */
-  async function restoreHighlights() {
+  async function restoreHighlights(retryCount = 0) {
+    const MAX_RETRIES = 3;
+    const RETRY_DELAY = 500;
+    
     try {
       const highlights = await window.LuminaStorage.getHighlightsByURL(window.location.href);
       
+      if (highlights.length === 0) return;
+      
       let restored = 0;
-      let failed = 0;
+      const failed = [];
       
       for (const highlight of highlights) {
         if (window.LuminaHighlight.restore(highlight)) {
           restored++;
         } else {
-          failed++;
+          failed.push(highlight);
         }
       }
       
-      if (highlights.length > 0) {
-        console.log(`[Lumina] 恢复高亮: ${restored}/${highlights.length} 成功`);
+      console.log(`[Lumina] 恢复高亮: ${restored}/${highlights.length} 成功`);
+      
+      // 如果有失败的且还有重试次数，延迟重试
+      if (failed.length > 0 && retryCount < MAX_RETRIES) {
+        console.log(`[Lumina] ${failed.length} 个高亮恢复失败，${RETRY_DELAY}ms后重试...`);
+        setTimeout(() => {
+          for (const highlight of failed) {
+            if (window.LuminaHighlight.restore(highlight)) {
+              console.log(`[Lumina] 重试成功: ${highlight.text.substring(0, 20)}...`);
+            }
+          }
+        }, RETRY_DELAY);
       }
     } catch (e) {
       console.error('[Lumina] 恢复高亮失败:', e);
@@ -216,7 +232,11 @@
    */
   function showMenu(x, y) {
     hideToolbar();
+    
+    // 保存当前高亮ID（因为hideMenu会清除它）
+    const savedHighlightId = currentHighlightId;
     hideMenu();
+    currentHighlightId = savedHighlightId;
 
     menu = document.createElement('div');
     menu.className = 'lumina-menu';
@@ -377,11 +397,20 @@
     hideMenu();
   }
 
+  /**
+   * 等待页面内容稳定后初始化
+   * 对于SPA和动态内容页面，需要延迟恢复高亮
+   */
+  function delayedInit() {
+    // 延迟执行，等待动态内容加载
+    setTimeout(init, 300);
+  }
+
   // 页面加载完成后初始化
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', delayedInit);
   } else {
-    init();
+    delayedInit();
   }
 })();
 
