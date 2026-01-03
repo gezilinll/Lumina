@@ -103,6 +103,11 @@
    * 处理鼠标按下事件
    */
   function handleMouseDown(e) {
+    // 如果点击在高亮文本上，不要隐藏菜单（让handleClick处理）
+    if (e.target.closest('.lumina-highlight')) {
+      return;
+    }
+    
     // 如果点击在UI外部，隐藏UI
     if (!isInLuminaUI(e.target)) {
       hideToolbar();
@@ -334,12 +339,20 @@
    * 修改高亮颜色
    */
   async function changeHighlightColor(color) {
-    if (!currentHighlightId) return;
+    if (!currentHighlightId) {
+      console.warn('[Lumina] 没有当前高亮ID');
+      return;
+    }
 
     try {
-      window.LuminaHighlight.changeColor(currentHighlightId, color);
+      const success = window.LuminaHighlight.changeColor(currentHighlightId, color);
+      if (!success) {
+        console.warn('[Lumina] 未找到高亮元素，ID:', currentHighlightId);
+        return;
+      }
+      
       await window.LuminaStorage.updateHighlight(window.location.href, currentHighlightId, { color });
-      console.log('[Lumina] 颜色已更改:', currentHighlightId);
+      console.log('[Lumina] 颜色已更改:', currentHighlightId, '->', color);
     } catch (e) {
       console.error('[Lumina] 修改颜色失败:', e);
     }
