@@ -1,124 +1,163 @@
-/* Lumina 高亮样式 */
+/**
+ * Lumina v2 - 内容样式
+ */
 
+/* 高亮样式 */
 .lumina-highlight {
-  background-color: #FFEB3B;
-  padding: 2px 0;
+  cursor: pointer;
   border-radius: 2px;
-  transition: background-color 0.2s;
+  padding: 0 1px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: filter 0.15s ease;
 }
 
 .lumina-highlight:hover {
-  opacity: 0.8;
+  filter: brightness(0.92);
 }
 
-/* 工具栏样式 */
+/* 工具栏 */
 .lumina-toolbar {
-  position: absolute !important;
-  z-index: 2147483647 !important; /* 最大z-index */
-  background: white !important;
-  border: 1px solid #ddd !important;
-  border-radius: 8px !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
-  padding: 8px !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-  pointer-events: auto !important;
+  position: fixed;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  animation: lumina-fade-in 0.15s ease;
 }
 
-.lumina-toolbar-colors {
+/* 颜色按钮 */
+.lumina-color-btn {
+  width: 24px;
+  height: 24px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.1s ease;
+  padding: 0;
+  margin: 0;
+}
+
+.lumina-color-btn:hover {
+  transform: scale(1.15);
+  border-color: rgba(0, 0, 0, 0.3);
+}
+
+/* 取消按钮 */
+.lumina-cancel-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: #f5f5f5;
+  color: #666;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 4px;
+  padding: 0;
+  transition: background-color 0.1s ease;
+}
+
+.lumina-cancel-btn:hover {
+  background: #e0e0e0;
+}
+
+/* 菜单 */
+.lumina-menu {
+  position: fixed;
+  z-index: 2147483647;
+  min-width: 140px;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  animation: lumina-fade-in 0.15s ease;
+}
+
+.lumina-menu-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.lumina-menu-label {
+  font-size: 12px;
+  color: #666;
+  min-width: 32px;
+}
+
+.lumina-color-options {
   display: flex;
   gap: 4px;
 }
 
-.lumina-color-btn {
-  width: 24px !important;
-  height: 24px !important;
-  border: 2px solid #ddd !important;
-  border-radius: 50% !important;
-  cursor: pointer !important;
-  transition: all 0.2s !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  outline: none !important;
-  pointer-events: auto !important;
-}
-
-.lumina-color-btn[data-color="yellow"] {
-  background-color: #FFEB3B;
-}
-
-.lumina-color-btn[data-color="green"] {
-  background-color: #4CAF50;
-}
-
-.lumina-color-btn[data-color="blue"] {
-  background-color: #2196F3;
-}
-
-.lumina-color-btn[data-color="pink"] {
-  background-color: #E91E63;
-}
-
-.lumina-color-btn:hover {
-  transform: scale(1.1);
-  border-color: #333;
-}
-
-.lumina-toolbar-btn {
-  width: 28px !important;
-  height: 28px !important;
-  border: none !important;
-  background: #f5f5f5 !important;
-  border-radius: 4px !important;
-  cursor: pointer !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  font-size: 14px !important;
-  transition: background-color 0.2s !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  outline: none !important;
-  pointer-events: auto !important;
-}
-
-.lumina-toolbar-btn:hover {
-  background: #e0e0e0;
-}
-
-.lumina-cancel-btn {
-  color: #666;
-}
-
-/* 菜单样式 */
-.lumina-menu {
-  position: absolute;
-  z-index: 10001;
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  padding: 4px 0;
-  min-width: 120px;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-}
-
-.lumina-menu-item {
-  width: 100%;
-  padding: 8px 16px;
-  border: none;
-  background: none;
-  text-align: left;
+.lumina-color-option {
+  width: 20px;
+  height: 20px;
+  border: 2px solid transparent;
+  border-radius: 50%;
   cursor: pointer;
-  font-size: 14px;
-  color: #333;
-  transition: background-color 0.2s;
+  padding: 0;
+  transition: transform 0.1s ease, border-color 0.1s ease;
 }
 
-.lumina-menu-item:hover {
+.lumina-color-option:hover {
+  transform: scale(1.15);
+  border-color: rgba(0, 0, 0, 0.3);
+}
+
+.lumina-menu-divider {
+  height: 1px;
+  background: #e0e0e0;
+  margin: 8px 0;
+}
+
+.lumina-menu-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 13px;
+  color: #333;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.1s ease;
+}
+
+.lumina-menu-btn:hover {
   background: #f5f5f5;
 }
 
+.lumina-delete-btn:hover {
+  background: #ffebee;
+  color: #d32f2f;
+}
+
+/* 动画 */
+@keyframes lumina-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 

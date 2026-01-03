@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Lumina v2 高亮模块测试</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    h1 { color: #667eea; }
+    .test-case {
+      margin: 20px 0;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+    .test-case h3 { margin-top: 0; }
+    .pass { background: #e8f5e9; border-color: #4caf50; }
+    .fail { background: #ffebee; border-color: #f44336; }
+    .test-content {
+      background: #f5f5f5;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+    .result {
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .result.pass { background: #4caf50; color: white; }
+    .result.fail { background: #f44336; color: white; }
+    #summary {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f0f0f0;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧪 Lumina v2 高亮模块单元测试</h1>
+  
+  <div id="test-container"></div>
+  <div id="summary"></div>
+
+  <script src="../utils/highlight.js"></script>
+  <script>
+    // 模拟chrome storage API
+    if (typeof chrome === 'undefined') {
+      window.chrome = {
+        storage: {
+          local: {
+            data: {},
+            get: function(key) {
+              return Promise.resolve({ [key]: this.data[key] });
+            },
+            set: function(obj) {
+              Object.assign(this.data, obj);
+              return Promise.resolve();
+            },
+            remove: function(key) {
+              delete this.data[key];
+              return Promise.resolve();
+            }
+          }
+        }
+      };
+    }
+
+    const testResults = [];
+    const container = document.getElementById('test-container');
+
+    function createTestCase(name, testContent) {
+      const div = document.createElement('div');
+      div.className = 'test-case';
+      div.innerHTML = `
+        <h3>${name}</h3>
+        <div class="test-content">${testContent}</div>
+        <div class="test-result"></div>
+      `;
+      container.appendChild(div);
+      return div;
+    }
+
+    function runTest(name, testFn) {
+      return new Promise(async (resolve) => {
+        try {
+          const result = await testFn();
+          testResults.push({ name, passed: result.passed, message: result.message });
+          resolve(result);
+        } catch (e) {
+          testResults.push({ name, passed: false, message: e.message });
+          resolve({ passed: false, message: e.message });
+        }
+      });
+    }
+
+    function selectText(element, startOffset, endOffset) {
+      const range = document.createRange();
+      const textNode = element.firstChild;
+      range.setStart(textNode, startOffset);
+      range.setEnd(textNode, endOffset);
+      return range;
+    }
+
+    function selectAcrossNodes(startNode, startOffset, endNode, endOffset) {
+      const range = document.createRange();
+      range.setStart(startNode, startOffset);
+      range.setEnd(endNode, endOffset);
+      return range;
+    }
+
+    async function runAllTests() {
+      // 测试1：普通文本高亮
+      await runTest('普通文本高亮', async () => {
+        const testCase = createTestCase('测试1：普通文本高亮', '这是一段普通的测试文本内容');
+        const content = testCase.querySelector('.test-content');
+        const resultDiv = testCase.querySelector('.test-result');
+        
+        const range = selectText(content, 2, 8);
+        const highlight = window.LuminaHighlight.create(range, 'yellow');
+        
+        const passed = highlight !== null && 
+                       highlight.text === '一段普通的测' &&
+                       content.querySelector('.lumina-highlight') !== null;
+        
+        testCase.classList.add(passed ? 'pass' : 'fail');
+        resultDiv.innerHTML = `<span class="result ${passed ? 'pass' : 'fail'}">${passed ? 'PASS' : 'FAIL'}</span>
+          ${passed ? '成功创建高亮' : '高亮创建失败'}`;
+        
+        return { passed, message: passed ? 'OK' : '高亮创建失败' };
+      });
+
+      // 测试2：富文本高亮
+      await runTest('富文本高亮', async () => {
+        const testCase = createTestCase('测试2：富文本高亮', '普通文本<strong>加粗文本</strong>更多文本');
+        const content = testCase.querySelector('.test-content');
+        const resultDiv = testCase.querySelector('.test-result');
+        
+        // 选择包含加粗的文本
+        const range = document.createRange();
+        range.setStart(content.firstChild, 2); // "通文本"
+        range.setEnd(content.querySelector('strong').firstChild, 2); // "加粗"
+        
+        const highlight = window.LuminaHighlight.create(range, 'green');
+        
+        const highlightSpans = content.querySelectorAll('.lumina-highlight');
+        const passed = highlightSpans.length >= 2; // 应该有多个span
+        
+        testCase.classList.add(passed ? 'pass' : 'fail');
+        resultDiv.innerHTML = `<span class="result ${passed ? 'pass' : 'fail'}">${passed ? 'PASS' : 'FAIL'}</span>
+          创建了 ${highlightSpans.length} 个高亮span`;
+        
+        return { passed, message: passed ? 'OK' : '富文本高亮失败' };
+      });
+
+      // 测试3：删除高亮
+      await runTest('删除高亮', async () => {
+        const testCase = createTestCase('测试3：删除高亮', '这是要被高亮然后删除的文本');
+        const content = testCase.querySelector('.test-content');
+        const resultDiv = testCase.querySelector('.test-result');
+        
+        const range = selectText(content, 0, 5);
+        const highlight = window.LuminaHighlight.create(range, 'blue');
+        
+        const hasHighlight = content.querySelector('.lumina-highlight') !== null;
+        
+        // 删除高亮
+        window.LuminaHighlight.remove(highlight.id);
+        
+        const afterDelete = content.querySelector('.lumina-highlight') === null;
+        const passed = hasHighlight && afterDelete;
+        
+        testCase.classList.add(passed ? 'pass' : 'fail');
+        resultDiv.innerHTML = `<span class="result ${passed ? 'pass' : 'fail'}">${passed ? 'PASS' : 'FAIL'}</span>
+          ${passed ? '高亮已成功删除' : '删除失败'}`;
+        
+        return { passed, message: passed ? 'OK' : '删除失败' };
+      });
+
+      // 测试4：更改颜色
+      await runTest('更改颜色', async () => {
+        const testCase = createTestCase('测试4：更改颜色', '这是用来测试颜色更改的文本');
+        const content = testCase.querySelector('.test-content');
+        const resultDiv = testCase.querySelector('.test-result');
+        
+        const range = selectText(content, 0, 6);
+        const highlight = window.LuminaHighlight.create(range, 'yellow');
+        
+        // 更改颜色
+        window.LuminaHighlight.changeColor(highlight.id, 'pink');
+        
+        const span = content.querySelector('.lumina-highlight');
+        const passed = span && span.dataset.color === 'pink';
+        
+        testCase.classList.add(passed ? 'pass' : 'fail');
+        resultDiv.innerHTML = `<span class="result ${passed ? 'pass' : 'fail'}">${passed ? 'PASS' : 'FAIL'}</span>
+          当前颜色: ${span ? span.dataset.color : 'N/A'}`;
+        
+        return { passed, message: passed ? 'OK' : '颜色更改失败' };
+      });
+
+      // 测试5：获取上下文
+      await runTest('上下文提取', async () => {
+        const testCase = createTestCase('测试5：上下文提取', '前面的内容这是高亮区域后面的内容');
+        const content = testCase.querySelector('.test-content');
+        const resultDiv = testCase.querySelector('.test-result');
+        
+        const range = selectText(content, 5, 11);
+        const highlight = window.LuminaHighlight.create(range, 'yellow');
+        
+        const passed = highlight && 
+                       highlight.context.prefix.includes('前面') &&
+                       highlight.context.suffix.includes('后面');
+        
+        testCase.classList.add(passed ? 'pass' : 'fail');
+        resultDiv.innerHTML = `<span class="result ${passed ? 'pass' : 'fail'}">${passed ? 'PASS' : 'FAIL'}</span>
+          前缀: "${highlight?.context.prefix || ''}", 后缀: "${highlight?.context.suffix || ''}"`;
+        
+        return { passed, message: passed ? 'OK' : '上下文提取失败' };
+      });
+
+      // 测试6：重叠检测
+      await runTest('重叠检测', async () => {
+        const testCase = createTestCase('测试6：重叠检测', '这是一段用于测试重叠的文本内容');
+        const content = testCase.querySelector('.test-content');
+        const resultDiv = testCase.querySelector('.test-result');
+        
+        // 创建第一个高亮
+        const range1 = selectText(content, 2, 8);
+        const highlight1 = window.LuminaHighlight.create(range1, 'yellow');
+        
+        // 检测重叠
+        const range2 = document.createRange();
+        const highlightSpan = content.querySelector('.lumina-highlight');
+        if (highlightSpan && highlightSpan.firstChild) {
+          range2.setStart(highlightSpan.firstChild, 0);
+          range2.setEnd(highlightSpan.firstChild, 2);
+        }
+        
+        const overlapping = window.LuminaHighlight.getOverlappingHighlights(range2);
+        const passed = overlapping.length > 0;
+        
+        testCase.classList.add(passed ? 'pass' : 'fail');
+        resultDiv.innerHTML = `<span class="result ${passed ? 'pass' : 'fail'}">${passed ? 'PASS' : 'FAIL'}</span>
+          检测到 ${overlapping.length} 个重叠高亮`;
+        
+        return { passed, message: passed ? 'OK' : '重叠检测失败' };
+      });
+
+      // 显示总结
+      const passed = testResults.filter(r => r.passed).length;
+      const total = testResults.length;
+      const summary = document.getElementById('summary');
+      summary.innerHTML = `
+        <strong>测试完成：${passed}/${total} 通过</strong>
+        <br><br>
+        ${passed === total ? '✅ 所有测试通过！' : '⚠️ 部分测试失败'}
+      `;
+      summary.style.background = passed === total ? '#e8f5e9' : '#ffebee';
+    }
+
+    // 运行测试
+    runAllTests();
+  </script>
+</body>
+</html>
+

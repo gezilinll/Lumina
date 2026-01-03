@@ -1,10 +1,20 @@
+# Dependencies
 node_modules/
-.DS_Store
-*.log
-*.zip
+
+# Build outputs
 dist/
 build/
-*.crx
-*.pem
 
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
 
+# Test coverage
+coverage/
+
+# Logs
+*.log
+npm-debug.log*

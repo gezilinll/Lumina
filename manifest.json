@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Lumina",
   "version": "1.0.0",
-  "description": "网页笔记高亮插件 - 快速标记和保存网页中的重要信息",
+  "description": "网页高亮插件 - 轻松标记和保存网页中的重要信息",
   "permissions": [
     "storage",
     "activeTab"
@@ -17,9 +17,8 @@
     {
       "matches": ["<all_urls>"],
       "js": [
-        "src/utils/storage.js",
-        "src/utils/position.js",
-        "src/utils/url.js",
+        "utils/storage.js",
+        "utils/highlight.js",
         "content/content.js"
       ],
       "css": ["content/content.css"],
@@ -43,5 +42,4 @@
     "128": "assets/icons/icon128.png"
   }
 }
-
 

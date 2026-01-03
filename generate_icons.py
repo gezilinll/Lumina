@@ -1,87 +1,111 @@
 #!/usr/bin/env python3
 """
-生成 Lumina 插件图标
-使用 Pillow 库创建简单的渐变图标
+生成 Lumina v2 图标
+使用渐变色和高亮标记样式
 """
 
-try:
-    from PIL import Image, ImageDraw, ImageFont
-    import os
-except ImportError:
-    print("需要安装 Pillow 库: pip install Pillow")
-    exit(1)
+import struct
+import zlib
+import os
 
-def create_icon(size):
-    """创建指定尺寸的图标"""
-    # 创建渐变背景
-    img = Image.new('RGB', (size, size), color='white')
-    draw = ImageDraw.Draw(img)
+def create_png(width, height, pixels):
+    """创建PNG图像"""
+    def make_chunk(chunk_type, data):
+        chunk = chunk_type + data
+        crc = zlib.crc32(chunk) & 0xffffffff
+        return struct.pack('>I', len(data)) + chunk + struct.pack('>I', crc)
     
-    # 绘制渐变背景（紫色到蓝色）
-    for i in range(size):
-        # 从紫色 (#667eea) 到蓝色 (#764ba2) 的渐变
-        r = int(102 + (118 - 102) * i / size)
-        g = int(126 + (75 - 126) * i / size)
-        b = int(234 + (162 - 234) * i / size)
-        draw.rectangle([(0, i), (size, i+1)], fill=(r, g, b))
+    # PNG signature
+    signature = b'\x89PNG\r\n\x1a\n'
     
-    # 绘制高亮标记符号（类似荧光笔）
-    # 绘制一个倾斜的矩形，代表高亮标记
-    margin = size // 4
-    center_x, center_y = size // 2, size // 2
+    # IHDR chunk
+    ihdr_data = struct.pack('>IIBBBBB', width, height, 8, 6, 0, 0, 0)
+    ihdr = make_chunk(b'IHDR', ihdr_data)
     
-    # 绘制高亮标记（黄色半透明效果）
-    highlight_points = [
-        (margin, center_y - size // 8),
-        (center_x + size // 6, center_y - size // 6),
-        (center_x + size // 6, center_y + size // 6),
-        (margin, center_y + size // 8),
-    ]
+    # IDAT chunk
+    raw_data = b''
+    for row in pixels:
+        raw_data += b'\x00'  # Filter byte
+        for r, g, b, a in row:
+            raw_data += bytes([r, g, b, a])
     
-    # 使用黄色绘制高亮标记
-    draw.polygon(highlight_points, fill=(255, 235, 59, 200))  # 黄色，带透明度
+    compressed = zlib.compress(raw_data, 9)
+    idat = make_chunk(b'IDAT', compressed)
     
-    # 在图标上绘制 "L" 字母（Lumina的首字母）
-    try:
-        # 尝试使用系统字体
-        font_size = size // 2
-        font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", font_size)
-    except:
-        try:
-            font = ImageFont.truetype("arial.ttf", font_size)
-        except:
-            # 使用默认字体
-            font = ImageFont.load_default()
+    # IEND chunk
+    iend = make_chunk(b'IEND', b'')
     
-    # 绘制白色 "L" 字母
-    text = "L"
-    bbox = draw.textbbox((0, 0), text, font=font)
-    text_width = bbox[2] - bbox[0]
-    text_height = bbox[3] - bbox[1]
-    text_x = (size - text_width) // 2
-    text_y = (size - text_height) // 2 - size // 12
+    return signature + ihdr + idat + iend
+
+def lerp_color(c1, c2, t):
+    """线性插值颜色"""
+    return tuple(int(c1[i] + (c2[i] - c1[i]) * t) for i in range(len(c1)))
+
+def create_lumina_icon(size):
+    """创建Lumina图标"""
+    pixels = []
     
-    draw.text((text_x, text_y), text, fill='white', font=font)
+    # 渐变色 - 紫色到蓝色
+    color1 = (102, 126, 234)  # #667eea
+    color2 = (118, 75, 162)   # #764ba2
     
-    return img
+    # 高亮颜色
+    highlight_color = (255, 235, 59, 255)  # 黄色 #FFEB3B
+    
+    center = size / 2
+    radius = size * 0.42
+    
+    for y in range(size):
+        row = []
+        for x in range(size):
+            # 计算到中心的距离
+            dx = x - center
+            dy = y - center
+            dist = (dx * dx + dy * dy) ** 0.5
+            
+            if dist <= radius:
+                # 渐变背景
+                t = (y / size)
+                bg_color = lerp_color(color1, color2, t)
+                
+                # 高亮标记区域 - 一条对角线高亮带
+                mark_center_x = center
+                mark_center_y = center
+                mark_width = size * 0.15
+                mark_height = size * 0.5
+                
+                # 旋转45度的矩形检测
+                rx = (x - center) * 0.707 + (y - center) * 0.707
+                ry = -(x - center) * 0.707 + (y - center) * 0.707
+                
+                if abs(rx) < mark_width and abs(ry) < mark_height:
+                    # 在高亮带内
+                    row.append(highlight_color)
+                else:
+                    row.append(bg_color + (255,))
+            else:
+                # 透明背景
+                row.append((0, 0, 0, 0))
+        pixels.append(row)
+    
+    return create_png(size, size, pixels)
 
 def main():
-    """生成所有尺寸的图标"""
+    # 确保目录存在
+    icons_dir = 'assets/icons'
+    os.makedirs(icons_dir, exist_ok=True)
+    
     sizes = [16, 32, 48, 128]
-    output_dir = "assets/icons"
     
-    # 创建输出目录
-    os.makedirs(output_dir, exist_ok=True)
-    
-    print("正在生成图标...")
     for size in sizes:
-        icon = create_icon(size)
-        filename = f"{output_dir}/icon{size}.png"
-        icon.save(filename, "PNG")
-        print(f"✓ 已生成 {filename} ({size}x{size})")
+        icon_data = create_lumina_icon(size)
+        filename = f'{icons_dir}/icon{size}.png'
+        with open(filename, 'wb') as f:
+            f.write(icon_data)
+        print(f'Created {filename}')
     
-    print("\n所有图标生成完成！")
+    print('All icons generated!')
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
 

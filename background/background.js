@@ -1,47 +1,37 @@
 /**
- * Background Service Worker
- * 处理消息传递和数据同步
+ * Lumina v2 - 后台脚本
  */
 
-// 加载存储工具（background可以使用import）
-import('../src/utils/storage.js').then(module => {
-  window.LuminaStorage = module;
+// 监听安装事件
+chrome.runtime.onInstalled.addListener((details) => {
+  if (details.reason === 'install') {
+    console.log('[Lumina] 插件已安装');
+  } else if (details.reason === 'update') {
+    console.log('[Lumina] 插件已更新到版本:', chrome.runtime.getManifest().version);
+  }
 });
 
-// 监听来自content script的消息
+// 监听来自内容脚本的消息
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type === 'highlight_created') {
-    // 高亮创建时，可以更新badge等
-    updateBadge(message.url);
+  if (message.type === 'getHighlights') {
+    // 获取高亮数据
+    chrome.storage.local.get('highlights', (result) => {
+      sendResponse(result.highlights || {});
+    });
+    return true; // 异步响应
   }
   
-  return true; // 保持消息通道开放
-});
-
-/**
- * 更新扩展图标badge
- */
-async function updateBadge(url) {
-  try {
-    // 动态导入存储模块
-    const storage = await import('../src/utils/storage.js');
-    const highlights = await storage.getAllHighlights();
-    const count = Object.values(highlights).reduce((sum, arr) => sum + arr.length, 0);
-    
+  if (message.type === 'updateBadge') {
+    // 更新徽章
+    const count = message.count;
     if (count > 0) {
-      chrome.action.setBadgeText({ text: count.toString() });
-      chrome.action.setBadgeBackgroundColor({ color: '#2196F3' });
+      chrome.action.setBadgeText({ text: count.toString(), tabId: sender.tab.id });
+      chrome.action.setBadgeBackgroundColor({ color: '#667eea' });
     } else {
-      chrome.action.setBadgeText({ text: '' });
+      chrome.action.setBadgeText({ text: '', tabId: sender.tab.id });
     }
-  } catch (e) {
-    console.error('更新badge失败:', e);
+    sendResponse({ success: true });
+    return true;
   }
-}
-
-// 初始化时更新badge
-chrome.runtime.onInstalled.addListener(() => {
-  updateBadge();
 });
-
 
