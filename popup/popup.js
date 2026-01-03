@@ -118,13 +118,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   function groupByDomain(data, searchTerm = '') {
     const grouped = {};
     
+    if (!data || typeof data !== 'object') {
+      console.warn('[Lumina] Invalid highlights data:', data);
+      return grouped;
+    }
+    
     for (const [url, highlights] of Object.entries(data)) {
+      if (!Array.isArray(highlights)) {
+        console.warn('[Lumina] Invalid highlights array for URL:', url, highlights);
+        continue;
+      }
+      
       // 过滤搜索
       let filtered = highlights;
       if (searchTerm) {
         const term = searchTerm.toLowerCase();
         filtered = highlights.filter(h => 
-          h.text.toLowerCase().includes(term)
+          h && h.text && h.text.toLowerCase().includes(term)
         );
       }
       
@@ -145,10 +155,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         
         // 添加URL信息
         filtered.forEach(h => {
-          grouped[domain][path].push({ ...h, url });
+          if (h && h.text) {
+            grouped[domain][path].push({ ...h, url });
+          }
         });
       } catch (e) {
-        // 忽略无效URL
+        console.warn('[Lumina] Failed to parse URL:', url, e);
       }
     }
     
@@ -317,8 +329,22 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 初始加载
   try {
+    // 检查必要的模块是否加载
+    if (!window.LuminaStorage) {
+      console.error('[Lumina] LuminaStorage not found!');
+      return;
+    }
+    if (!window.LuminaI18n) {
+      console.error('[Lumina] LuminaI18n not found!');
+      // 即使i18n失败，也尝试加载高亮
+      await loadHighlights();
+      return;
+    }
+    
+    console.log('[Lumina] Initializing popup...');
     await loadLanguage();
     await loadHighlights();
+    console.log('[Lumina] Popup initialized');
   } catch (e) {
     console.error('[Lumina] Initialization failed:', e);
     // 即使i18n失败，也尝试加载高亮
