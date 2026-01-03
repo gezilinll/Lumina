@@ -30,24 +30,33 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 更新UI文本
   async function updateUI() {
-    // 更新搜索框
-    searchInput.placeholder = await window.LuminaI18n.t('popup.searchPlaceholder', currentLang);
-    
-    // 更新空状态
-    const emptyStateText = emptyState.querySelector('p[data-i18n="popup.emptyState"]');
-    const emptyHintText = emptyState.querySelector('p[data-i18n="popup.emptyHint"]');
-    if (emptyStateText) {
-      emptyStateText.textContent = await window.LuminaI18n.t('popup.emptyState', currentLang);
+    try {
+      // 更新搜索框
+      searchInput.placeholder = await window.LuminaI18n.t('popup.searchPlaceholder', currentLang);
+      
+      // 更新空状态
+      const emptyStateText = emptyState.querySelector('p[data-i18n="popup.emptyState"]');
+      const emptyHintText = emptyState.querySelector('p[data-i18n="popup.emptyHint"]');
+      if (emptyStateText) {
+        emptyStateText.textContent = await window.LuminaI18n.t('popup.emptyState', currentLang);
+      }
+      if (emptyHintText) {
+        emptyHintText.textContent = await window.LuminaI18n.t('popup.emptyHint', currentLang);
+      }
+      
+      // 更新按钮标题
+      if (settingsBtn) {
+        settingsBtn.title = await window.LuminaI18n.t('popup.settings', currentLang);
+      }
+      if (langBtn) {
+        langBtn.title = currentLang === 'en' ? '中文' : 'English';
+      }
+      
+      // 更新统计（需要重新渲染）
+      await renderHighlights();
+    } catch (e) {
+      console.error('[Lumina] Failed to update UI:', e);
     }
-    if (emptyHintText) {
-      emptyHintText.textContent = await window.LuminaI18n.t('popup.emptyHint', currentLang);
-    }
-    
-    // 更新按钮标题
-    settingsBtn.title = await window.LuminaI18n.t('popup.settings', currentLang);
-    
-    // 更新统计（需要重新渲染）
-    renderHighlights();
   }
 
   // 切换语言
@@ -61,17 +70,25 @@ document.addEventListener('DOMContentLoaded', async () => {
   let allHighlights = {};
   
   async function loadHighlights() {
-    allHighlights = await window.LuminaStorage.getAllHighlights();
-    renderHighlights();
+    try {
+      allHighlights = await window.LuminaStorage.getAllHighlights();
+      console.log('[Lumina] Loaded highlights:', Object.keys(allHighlights).length, 'URLs');
+      const totalCount = Object.values(allHighlights).reduce((sum, arr) => sum + arr.length, 0);
+      console.log('[Lumina] Total highlights:', totalCount);
+      await renderHighlights();
+    } catch (e) {
+      console.error('[Lumina] Failed to load highlights:', e);
+    }
   }
 
   // 渲染高亮列表
-  function renderHighlights(searchTerm = '') {
+  async function renderHighlights(searchTerm = '') {
     // 清空列表
     highlightList.innerHTML = '';
     
     // 按域名分组
     const grouped = groupByDomain(allHighlights, searchTerm);
+    console.log('[Lumina] Grouped highlights:', Object.keys(grouped).length, 'domains');
     
     // 统计总数
     let totalCount = 0;
@@ -79,12 +96,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (Object.keys(grouped).length === 0) {
       highlightList.appendChild(emptyState);
       statsText.textContent = await window.LuminaI18n.tf('popup.stats', { count: 0 }, currentLang);
+      console.log('[Lumina] No highlights to display');
       return;
     }
 
     // 渲染域名组
     for (const [domain, paths] of Object.entries(grouped)) {
-      const domainEl = createDomainGroup(domain, paths);
+      const domainEl = await createDomainGroup(domain, paths);
       highlightList.appendChild(domainEl);
       
       // 统计
@@ -138,7 +156,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // 创建域名组
-  function createDomainGroup(domain, paths) {
+  async function createDomainGroup(domain, paths) {
     const group = document.createElement('div');
     group.className = 'domain-group';
     
@@ -163,7 +181,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     pathsContainer.className = 'paths-container';
     
     for (const [path, highlights] of Object.entries(paths)) {
-      const pathEl = createPathGroup(path, highlights);
+      const pathEl = await createPathGroup(path, highlights);
       pathsContainer.appendChild(pathEl);
     }
     
@@ -181,7 +199,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // 创建路径组
-  function createPathGroup(path, highlights) {
+  async function createPathGroup(path, highlights) {
     const group = document.createElement('div');
     group.className = 'path-group';
     
@@ -203,7 +221,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     itemsContainer.className = 'highlight-items';
     
     for (const highlight of highlights) {
-      const item = createHighlightItem(highlight);
+      const item = await createHighlightItem(highlight);
       itemsContainer.appendChild(item);
     }
     
@@ -236,7 +254,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // 创建高亮项
-  function createHighlightItem(highlight) {
+  async function createHighlightItem(highlight) {
     const item = document.createElement('div');
     item.className = 'highlight-item';
     item.dataset.id = highlight.id;
@@ -277,22 +295,36 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // 搜索功能
-  searchInput.addEventListener('input', (e) => {
-    renderHighlights(e.target.value);
+  searchInput.addEventListener('input', async (e) => {
+    await renderHighlights(e.target.value);
   });
 
   // 设置按钮
-  settingsBtn.addEventListener('click', () => {
-    chrome.runtime.openOptionsPage();
-  });
+  if (settingsBtn) {
+    settingsBtn.addEventListener('click', () => {
+      chrome.runtime.openOptionsPage();
+    });
+  }
 
   // 语言切换按钮
-  langBtn.addEventListener('click', async () => {
-    await toggleLanguage();
-  });
+  if (langBtn) {
+    langBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      await toggleLanguage();
+    });
+  }
 
   // 初始加载
-  await loadLanguage();
-  await loadHighlights();
+  try {
+    await loadLanguage();
+    await loadHighlights();
+  } catch (e) {
+    console.error('[Lumina] Initialization failed:', e);
+    // 即使i18n失败，也尝试加载高亮
+    if (window.LuminaStorage) {
+      await loadHighlights();
+    }
+  }
 });
 
