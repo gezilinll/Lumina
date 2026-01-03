@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lumina 设置</title>
+  <title>Lumina Settings</title>
   <style>
     * {
       margin: 0;
@@ -308,15 +308,18 @@
 </head>
 <body>
   <div class="container">
-    <h1>⚙️ Lumina 设置</h1>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+      <h1>⚙️ <span data-i18n="options.title">Lumina Settings</span></h1>
+      <button class="lang-btn" id="langBtn" style="width: 40px; height: 40px; border: 2px solid #ddd; border-radius: 8px; background: #fff; cursor: pointer; font-size: 18px;" title="Language">🌐</button>
+    </div>
 
     <div class="card">
-      <div class="card-title">高亮设置</div>
+      <div class="card-title" data-i18n="options.defaultColor">Default Color</div>
       
       <div class="setting-row">
         <div>
-          <div class="setting-label">默认颜色</div>
-          <div class="setting-hint">新建高亮时的默认颜色</div>
+          <div class="setting-label" data-i18n="options.defaultColor">Default Color</div>
+          <div class="setting-hint" data-i18n="options.defaultColorHint">Default color for new highlights</div>
         </div>
         <div class="color-options" id="colorOptions">
           <button class="color-option" data-color="yellow" style="background: #FFEB3B" title="黄色"></button>
@@ -328,29 +331,29 @@
     </div>
 
     <div class="card">
-      <div class="card-title">页面规则</div>
+      <div class="card-title" data-i18n="options.pageRules">Page Rules</div>
       
       <div class="setting-row column">
         <div>
-          <div class="setting-label">启用模式</div>
-          <div class="setting-hint">控制在哪些页面上启用高亮功能</div>
+          <div class="setting-label" data-i18n="options.pageRules">Page Rules</div>
+          <div class="setting-hint" data-i18n="options.pageRulesHint">Control which pages allow highlighting</div>
         </div>
         
         <div class="mode-options" id="modeOptions">
           <div class="mode-option" data-mode="all">
             <div class="mode-icon">🌐</div>
-            <div class="mode-name">所有页面</div>
-            <div class="mode-desc">在所有网页启用</div>
+            <div class="mode-name" data-i18n="options.modeAll">All Pages</div>
+            <div class="mode-desc" data-i18n="options.modeAllDesc">Enable highlighting on all web pages</div>
           </div>
           <div class="mode-option" data-mode="selective">
             <div class="mode-icon">📋</div>
-            <div class="mode-name">按规则</div>
-            <div class="mode-desc">自定义规则</div>
+            <div class="mode-name" data-i18n="options.modeSelective">Selective</div>
+            <div class="mode-desc" data-i18n="options.modeSelectiveDesc">Control via allow/block lists</div>
           </div>
           <div class="mode-option" data-mode="none">
             <div class="mode-icon">🚫</div>
-            <div class="mode-name">全部关闭</div>
-            <div class="mode-desc">暂停功能</div>
+            <div class="mode-name" data-i18n="options.modeNone">Disable All</div>
+            <div class="mode-desc" data-i18n="options.modeNoneDesc">Turn off highlighting feature</div>
           </div>
         </div>
       </div>
@@ -358,49 +361,67 @@
       <div class="rules-section hidden" id="rulesSection">
         <div class="rules-group">
           <div class="rules-group-title">
-            允许列表 <span class="badge badge-allow">允许</span>
+            <span data-i18n="options.allowList">Allowed URLs</span> <span class="badge badge-allow">Allow</span>
           </div>
-          <div class="setting-hint" style="margin-bottom: 8px;">匹配这些前缀的页面将启用高亮</div>
+          <div class="setting-hint" style="margin-bottom: 8px;" data-i18n="options.allowListHint">URLs that allow highlighting (prefix matching)</div>
           <div class="rule-list" id="allowList"></div>
           <div class="add-rule">
-            <input type="text" id="allowInput" placeholder="例如：https://example.com/">
-            <button id="addAllowBtn">添加</button>
+            <input type="text" id="allowInput" placeholder="e.g., https://example.com/">
+            <button id="addAllowBtn" data-i18n="options.addUrl">Add URL</button>
           </div>
         </div>
 
         <div class="rules-group">
           <div class="rules-group-title">
-            禁止列表 <span class="badge badge-block">优先</span>
+            <span data-i18n="options.blockList">Blocked URLs</span> <span class="badge badge-block">Priority</span>
           </div>
-          <div class="setting-hint" style="margin-bottom: 8px;">匹配这些前缀的页面将禁用高亮（优先级高于允许）</div>
+          <div class="setting-hint" style="margin-bottom: 8px;" data-i18n="options.blockListHint">URLs that block highlighting (prefix matching, higher priority)</div>
           <div class="rule-list" id="blockList"></div>
           <div class="add-rule">
-            <input type="text" id="blockInput" placeholder="例如：https://example.com/private/">
-            <button id="addBlockBtn">添加</button>
+            <input type="text" id="blockInput" placeholder="e.g., https://example.com/private/">
+            <button id="addBlockBtn" data-i18n="options.addUrl">Add URL</button>
           </div>
         </div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">数据管理</div>
+      <div class="card-title" data-i18n="options.language">Language</div>
       
       <div class="setting-row">
         <div>
-          <div class="setting-label">清除所有数据</div>
-          <div class="setting-hint">删除所有保存的高亮（此操作不可恢复）</div>
+          <div class="setting-label" data-i18n="options.language">Language</div>
+          <div class="setting-hint" data-i18n="options.languageHint">Choose interface language</div>
         </div>
-        <button class="btn btn-danger" id="clearDataBtn">清除数据</button>
+        <select id="languageSelect" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;">
+          <option value="en">English</option>
+          <option value="zh">中文</option>
+        </select>
       </div>
     </div>
 
-    <div class="status" id="status">设置已保存</div>
+    <div class="card">
+      <div class="card-title">Data Management</div>
+      
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" data-i18n="options.clearData">Clear All Data</div>
+          <div class="setting-hint" data-i18n="options.clearDataHint">Permanently delete all highlights and settings</div>
+        </div>
+        <button class="btn btn-danger" id="clearDataBtn" data-i18n="options.clearData">Clear Data</button>
+      </div>
+    </div>
+
+    <div class="status" id="status" data-i18n="options.saved">Settings saved</div>
 
     <div class="footer">
       Lumina v1.0.0
     </div>
   </div>
 
+  <script src="../utils/storage.js"></script>
+  <script src="../utils/i18n.js"></script>
   <script src="options.js"></script>
 </body>
 </html>
+

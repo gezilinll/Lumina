@@ -1,195 +1,199 @@
 # Lumina 🌟
 
-> 一个专业、轻量、可靠的 Chrome 网页高亮插件，让重要信息永不丢失
+> A professional, lightweight, and reliable Chrome extension for web highlighting that ensures important information is never lost
+
+**[中文版](README_zh.md) | [English](README_en.md)**
 
 [![Chrome Web Store](https://img.shields.io/badge/Chrome-Extension-4285F4?logo=google-chrome)](https://chrome.google.com/webstore)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-29%20passed-success)](tests/)
 
-## ✨ 核心特性
+## ✨ Core Features
 
-### 🖍️ 智能高亮
-- **4 种颜色**：黄色、绿色、蓝色、粉色，满足不同分类需求
-- **富文本支持**：完美处理跨节点、加粗、斜体等复杂格式
-- **即时反馈**：选择文本后立即显示颜色工具栏，操作流畅自然
+### 🖍️ Smart Highlighting
+- **4 Colors**: Yellow, green, blue, and pink to meet different categorization needs
+- **Rich Text Support**: Perfectly handles complex formats including cross-node, bold, italic, etc.
+- **Instant Feedback**: Color toolbar appears immediately after text selection with smooth, natural interaction
 
-### 🔄 持久化存储
-- **自动恢复**：页面刷新后自动恢复所有高亮，支持 SPA 动态内容
-- **无限存储**：基于 Chrome Storage API，无容量限制
-- **智能重试**：针对动态加载内容，自动重试恢复机制
+### 🔄 Persistent Storage
+- **Auto-Restore**: Automatically restores all highlights after page refresh, supports SPA dynamic content
+- **Unlimited Storage**: Based on Chrome Storage API with no capacity limits
+- **Smart Retry**: Automatic retry mechanism for dynamically loaded content
 
-### 🎯 精准控制
-- **页面规则**：支持全部启用、选择性启用、全部禁用三种模式
-- **URL 匹配**：灵活的允许/禁止列表，精确控制高亮范围
-- **默认颜色**：可自定义默认高亮颜色
+### 🎯 Precise Control
+- **Page Rules**: Supports three modes: enable all, selective enable, and disable all
+- **URL Matching**: Flexible allow/block lists for precise highlight control
+- **Default Color**: Customizable default highlight color
 
-### 📊 高效管理
-- **树形视图**：按域名 → 路径 → 高亮层级展示，结构清晰
-- **实时搜索**：快速定位目标高亮内容
-- **便捷操作**：点击高亮文本即可修改颜色或删除
+### 📊 Efficient Management
+- **Tree View**: Hierarchical display by domain → path → highlight, clear structure
+- **Real-time Search**: Quickly locate target highlight content
+- **Convenient Operations**: Click highlighted text to modify color or delete
 
-## 🚀 快速开始
+## 🚀 Quick Start
 
-### 安装
+### Installation
 
-1. 克隆仓库
+1. Clone the repository
    ```bash
    git clone https://github.com/yourusername/Lumina.git
    cd Lumina
    ```
 
-2. 加载扩展
-   - 打开 Chrome，访问 `chrome://extensions/`
-   - 开启右上角的"开发者模式"
-   - 点击"加载已解压的扩展程序"
-   - 选择项目根目录
+2. Load the extension
+   - Open Chrome and visit `chrome://extensions/`
+   - Enable "Developer mode" in the top right
+   - Click "Load unpacked"
+   - Select the project root directory
 
-### 使用
+### Usage
 
-#### 创建高亮
-1. 在网页上选择要标记的文本
-2. 在弹出的工具栏中选择颜色
-3. 高亮立即生效并自动保存
+#### Create Highlight
+1. Select text on any webpage
+2. Choose a color from the toolbar that appears
+3. Highlight is immediately applied and automatically saved
 
-#### 管理高亮
-- **修改颜色**：点击已高亮的文本 → 选择新颜色
-- **删除高亮**：点击已高亮的文本 → 点击删除按钮
-- **查看全部**：点击扩展图标打开管理面板
+#### Manage Highlights
+- **Change Color**: Click highlighted text → Select new color
+- **Delete Highlight**: Click highlighted text → Click delete button
+- **View All**: Click extension icon to open management panel
 
-#### 配置页面规则
-1. 右键扩展图标 → 选择"选项"
-2. 选择启用模式：
-   - **全部页面**：在所有网页启用高亮
-   - **选择性**：通过允许/禁止列表控制
-   - **全部禁用**：关闭高亮功能
-3. 设置默认颜色（可选）
+#### Configure Page Rules
+1. Right-click extension icon → Select "Options"
+2. Choose enable mode:
+   - **All Pages**: Enable highlighting on all web pages
+   - **Selective**: Control via allow/block lists
+   - **Disable All**: Turn off highlighting feature
+3. Set default color (optional)
 
-## 🛠️ 技术架构
+## 🛠️ Technical Architecture
 
-### 核心算法：分段包装法
+### Core Algorithm: Segment Wrapping Method
 
-采用安全的 DOM 操作策略，确保高亮功能稳定可靠：
+Adopts safe DOM manipulation strategy to ensure stable and reliable highlighting:
 
 ```
-1. 遍历选择范围内的所有文本节点
-2. 使用 splitText() 精确分割文本
-3. 用 <span> 包装高亮部分
-4. 多个 span 共享同一 highlightId
+1. Traverse all text nodes within the selection range
+2. Use splitText() for precise text segmentation
+3. Wrap highlighted parts with <span>
+4. Multiple spans share the same highlightId
 ```
 
-### 技术优势
+### Technical Advantages
 
-- ✅ **零 DOM 污染**：不破坏原始页面结构
-- ✅ **格式保留**：完整保留原始文本格式（加粗、斜体等）
-- ✅ **跨节点支持**：无缝处理富文本场景
-- ✅ **可靠恢复**：智能重试机制，适配动态内容
+- ✅ **Zero DOM Pollution**: Does not damage original page structure
+- ✅ **Format Preservation**: Completely preserves original text format (bold, italic, etc.)
+- ✅ **Cross-Node Support**: Seamlessly handles rich text scenarios
+- ✅ **Reliable Restoration**: Smart retry mechanism adapts to dynamic content
 
-### 技术栈
+### Tech Stack
 
-- **Manifest V3**：使用最新的 Chrome 扩展标准
-- **原生 JavaScript**：无外部依赖，轻量高效
-- **Chrome Storage API**：本地持久化存储
-- **Jest + JSDOM**：完整的单元测试和集成测试
+- **Manifest V3**: Uses the latest Chrome extension standard
+- **Vanilla JavaScript**: No external dependencies, lightweight and efficient
+- **Chrome Storage API**: Local persistent storage
+- **Jest + JSDOM**: Complete unit and integration tests
 
-## 📁 项目结构
+## 📁 Project Structure
 
 ```
 Lumina/
-├── manifest.json          # 扩展配置文件
+├── manifest.json          # Extension configuration
 ├── background/
-│   └── background.js      # 后台服务脚本
+│   └── background.js      # Background service script
 ├── content/
-│   ├── content.js         # 内容脚本（核心逻辑）
-│   └── content.css        # 高亮样式
+│   ├── content.js         # Content script (core logic)
+│   └── content.css        # Highlight styles
 ├── popup/
-│   ├── popup.html         # 管理面板界面
-│   ├── popup.js           # 管理面板逻辑
-│   └── popup.css          # 管理面板样式
+│   ├── popup.html         # Management panel UI
+│   ├── popup.js          # Management panel logic
+│   └── popup.css          # Management panel styles
 ├── options/
-│   ├── options.html       # 设置页面
-│   └── options.js         # 设置逻辑
+│   ├── options.html       # Settings page
+│   └── options.js         # Settings logic
 ├── utils/
-│   ├── storage.js         # 存储模块（Chrome Storage）
-│   └── highlight.js        # 高亮核心算法
-├── assets/icons/          # 图标资源
-└── tests/                 # 测试文件
-    ├── storage.test.js    # 存储模块测试
-    ├── highlight.test.js  # 高亮算法测试
-    └── integration.test.js # 集成测试
+│   ├── storage.js         # Storage module (Chrome Storage)
+│   ├── highlight.js       # Highlight core algorithm
+│   └── i18n.js            # Internationalization module
+├── assets/icons/          # Icon resources
+└── tests/                 # Test files
+    ├── storage.test.js    # Storage module tests
+    ├── highlight.test.js  # Highlight algorithm tests
+    └── integration.test.js # Integration tests
 ```
 
-## 🧪 测试
+## 🧪 Testing
 
-项目包含完整的自动化测试，确保功能稳定：
+The project includes comprehensive automated tests to ensure stability:
 
 ```bash
-# 安装依赖
+# Install dependencies
 pnpm install
 
-# 运行测试
+# Run tests
 pnpm test
 
-# 查看覆盖率
+# View coverage
 pnpm test:coverage
 ```
 
-**测试覆盖**：
-- ✅ 存储模块（URL 规范化、CRUD 操作、页面规则）
-- ✅ 高亮算法（创建、删除、颜色修改、重叠检测）
-- ✅ 集成流程（选择文本、创建高亮、恢复、删除）
+**Test Coverage**:
+- ✅ Storage module (URL normalization, CRUD operations, page rules)
+- ✅ Highlight algorithm (create, delete, color change, overlap detection)
+- ✅ Integration flow (select text, create highlight, restore, delete)
 
-## 🎨 界面预览
+## 🎨 Interface Preview
 
-> 💡 提示：实际使用效果更佳，建议安装体验
+> 💡 Tip: The actual experience is even better, we recommend installing and trying it
 
-### 高亮工具栏
-选择文本后，会在选中位置显示颜色选择工具栏，支持 4 种颜色快速切换。
+### Highlight Toolbar
+After selecting text, a color selection toolbar appears at the selected position, supporting quick switching between 4 colors.
 
-### 高亮菜单
-点击已高亮的文本，弹出操作菜单，可快速修改颜色或删除。
+### Highlight Menu
+Click on highlighted text to pop up an action menu for quick color modification or deletion.
 
-### 管理面板
-点击扩展图标，打开树形视图管理面板，支持搜索和快速定位。
+### Management Panel
+Click the extension icon to open a tree-view management panel with search and quick navigation support.
 
-## 🔧 配置选项
+## 🔧 Configuration Options
 
-### 页面规则模式
+### Page Rule Modes
 
-- **全部页面** (`all`)：在所有网页启用高亮功能
-- **选择性** (`selective`)：通过允许/禁止列表控制
-  - 禁止列表优先级高于允许列表
-  - 支持 URL 前缀匹配
-- **全部禁用** (`none`)：关闭高亮功能
+- **All Pages** (`all`): Enable highlighting on all web pages
+- **Selective** (`selective`): Control via allow/block lists
+  - Block list has higher priority than allow list
+  - Supports URL prefix matching
+- **Disable All** (`none`): Turn off highlighting feature
 
-### 默认颜色
+### Default Color
 
-可在设置中选择默认高亮颜色：黄色、绿色、蓝色、粉色。
+You can select a default highlight color in settings: yellow, green, blue, or pink.
 
-## 📝 开发计划
+## 📝 Development Roadmap
 
-- [x] 核心高亮功能
-- [x] 富文本支持
-- [x] 自动恢复机制
-- [x] 页面规则配置
-- [x] 树形视图管理
-- [x] 搜索功能
-- [x] 完整测试覆盖
-- [ ] Chrome Web Store 上架
-- [ ] 暗色主题支持
-- [ ] 键盘快捷键
+- [x] Core highlighting functionality
+- [x] Rich text support
+- [x] Auto-restore mechanism
+- [x] Page rule configuration
+- [x] Tree view management
+- [x] Search functionality
+- [x] Complete test coverage
+- [x] Internationalization (i18n)
+- [ ] Chrome Web Store release
+- [ ] Dark theme support
+- [ ] Keyboard shortcuts
 
-## 🤝 贡献
+## 🤝 Contributing
 
-欢迎提交 Issue 和 Pull Request！
+Issues and Pull Requests are welcome!
 
-## 📄 许可证
+## 📄 License
 
 MIT License
 
-## 🙏 致谢
+## 🙏 Acknowledgments
 
-感谢所有为这个项目做出贡献的开发者。
+Thanks to all developers who have contributed to this project.
 
 ---
 
-**Lumina** - 让重要信息永不丢失 ✨
+**Lumina** - Never lose important information ✨

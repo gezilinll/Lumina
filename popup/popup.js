@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const emptyState = document.getElementById('emptyState');
   const statsText = document.getElementById('statsText');
   const settingsBtn = document.getElementById('settingsBtn');
+  const langBtn = document.getElementById('langBtn');
 
   // 颜色映射
   const COLORS = {
@@ -17,6 +18,44 @@ document.addEventListener('DOMContentLoaded', async () => {
     blue: '#2196F3',
     pink: '#E91E63'
   };
+
+  // 当前语言
+  let currentLang = 'en';
+
+  // 加载语言
+  async function loadLanguage() {
+    currentLang = await window.LuminaI18n.getLanguage();
+    await updateUI();
+  }
+
+  // 更新UI文本
+  async function updateUI() {
+    // 更新搜索框
+    searchInput.placeholder = await window.LuminaI18n.t('popup.searchPlaceholder', currentLang);
+    
+    // 更新空状态
+    const emptyStateText = emptyState.querySelector('p[data-i18n="popup.emptyState"]');
+    const emptyHintText = emptyState.querySelector('p[data-i18n="popup.emptyHint"]');
+    if (emptyStateText) {
+      emptyStateText.textContent = await window.LuminaI18n.t('popup.emptyState', currentLang);
+    }
+    if (emptyHintText) {
+      emptyHintText.textContent = await window.LuminaI18n.t('popup.emptyHint', currentLang);
+    }
+    
+    // 更新按钮标题
+    settingsBtn.title = await window.LuminaI18n.t('popup.settings', currentLang);
+    
+    // 更新统计（需要重新渲染）
+    renderHighlights();
+  }
+
+  // 切换语言
+  async function toggleLanguage() {
+    currentLang = currentLang === 'en' ? 'zh' : 'en';
+    await window.LuminaI18n.setLanguage(currentLang);
+    await updateUI();
+  }
 
   // 加载数据
   let allHighlights = {};
@@ -39,7 +78,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     if (Object.keys(grouped).length === 0) {
       highlightList.appendChild(emptyState);
-      statsText.textContent = '共 0 个高亮';
+      statsText.textContent = await window.LuminaI18n.tf('popup.stats', { count: 0 }, currentLang);
       return;
     }
 
@@ -54,7 +93,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
 
-    statsText.textContent = `共 ${totalCount} 个高亮`;
+    statsText.textContent = await window.LuminaI18n.tf('popup.stats', { count: totalCount }, currentLang);
   }
 
   // 按域名分组
@@ -205,10 +244,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     const color = COLORS[highlight.color] || COLORS.yellow;
     
+    const deleteText = await window.LuminaI18n.t('popup.delete', currentLang);
     item.innerHTML = `
       <span class="highlight-color" style="background-color: ${color}"></span>
       <span class="highlight-text">${escapeHtml(highlight.text)}</span>
-      <button class="highlight-delete" title="删除">🗑️</button>
+      <button class="highlight-delete" title="${deleteText}">🗑️</button>
     `;
     
     // 点击跳转
@@ -246,7 +286,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     chrome.runtime.openOptionsPage();
   });
 
+  // 语言切换按钮
+  langBtn.addEventListener('click', async () => {
+    await toggleLanguage();
+  });
+
   // 初始加载
+  await loadLanguage();
   await loadHighlights();
 });
 

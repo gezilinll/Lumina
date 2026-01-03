@@ -91,7 +91,7 @@
     }
 
     // 延迟处理，确保选择完成
-    setTimeout(() => {
+    setTimeout(async () => {
       const selection = window.getSelection();
       
       if (!selection || selection.isCollapsed) {
@@ -111,7 +111,7 @@
       currentRange = range.cloneRange();
       
       // 显示工具栏
-      showToolbar(e.clientX, e.clientY);
+      await showToolbar(e.clientX, e.clientY);
     }, 10);
   }
 
@@ -159,7 +159,7 @@
   /**
    * 显示工具栏
    */
-  function showToolbar(x, y) {
+  async function showToolbar(x, y) {
     // 只移除旧工具栏DOM，不清除currentRange
     if (toolbar) {
       toolbar.remove();
@@ -189,7 +189,9 @@
     const cancelBtn = document.createElement('button');
     cancelBtn.className = 'lumina-cancel-btn';
     cancelBtn.textContent = '✕';
-    cancelBtn.title = '取消';
+    // 异步获取语言，但这里先使用默认值
+    const lang = await window.LuminaI18n.getLanguage();
+    cancelBtn.title = window.LuminaI18n.tSync('content.cancel', lang);
     cancelBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -230,13 +232,16 @@
   /**
    * 显示高亮菜单
    */
-  function showMenu(x, y) {
+  async function showMenu(x, y) {
     hideToolbar();
     
     // 保存当前高亮ID（因为hideMenu会清除它）
     const savedHighlightId = currentHighlightId;
     hideMenu();
     currentHighlightId = savedHighlightId;
+
+    // 获取当前语言
+    const lang = await window.LuminaI18n.getLanguage();
 
     menu = document.createElement('div');
     menu.className = 'lumina-menu';
@@ -247,7 +252,7 @@
     
     const colorLabel = document.createElement('span');
     colorLabel.className = 'lumina-menu-label';
-    colorLabel.textContent = '颜色';
+    colorLabel.textContent = window.LuminaI18n.tSync('content.color', lang);
     colorSection.appendChild(colorLabel);
 
     const colorBtns = document.createElement('div');
@@ -276,7 +281,8 @@
     // 删除按钮
     const deleteBtn = document.createElement('button');
     deleteBtn.className = 'lumina-menu-btn lumina-delete-btn';
-    deleteBtn.innerHTML = '🗑️ 删除';
+    const deleteText = window.LuminaI18n.tSync('content.delete', lang);
+    deleteBtn.innerHTML = `🗑️ ${deleteText}`;
     deleteBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();

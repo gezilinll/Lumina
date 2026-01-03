@@ -14,8 +14,44 @@ document.addEventListener('DOMContentLoaded', async () => {
   const addBlockBtn = document.getElementById('addBlockBtn');
   const clearDataBtn = document.getElementById('clearDataBtn');
   const status = document.getElementById('status');
+  const langBtn = document.getElementById('langBtn');
+  const languageSelect = document.getElementById('languageSelect');
 
   let settings = {};
+  let currentLang = 'en';
+
+  // 加载语言
+  async function loadLanguage() {
+    currentLang = await window.LuminaI18n.getLanguage();
+    if (languageSelect) {
+      languageSelect.value = currentLang;
+    }
+    await updateUI();
+  }
+
+  // 更新UI文本
+  async function updateUI() {
+    // 更新所有 data-i18n 元素
+    document.querySelectorAll('[data-i18n]').forEach(async (el) => {
+      const key = el.getAttribute('data-i18n');
+      const text = await window.LuminaI18n.t(key, currentLang);
+      if (el.tagName === 'INPUT' && el.type === 'text') {
+        el.placeholder = text;
+      } else {
+        el.textContent = text;
+      }
+    });
+  }
+
+  // 切换语言
+  async function changeLanguage(lang) {
+    currentLang = lang;
+    await window.LuminaI18n.setLanguage(lang);
+    if (languageSelect) {
+      languageSelect.value = lang;
+    }
+    await updateUI();
+  }
 
   // 加载设置
   async function loadSettings() {
@@ -43,14 +79,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     rulesSection.classList.toggle('hidden', currentMode !== 'selective');
     
     // 渲染规则列表
-    renderRuleList(allowList, settings.allowList || [], 'allow');
-    renderRuleList(blockList, settings.blockList || [], 'block');
+    await renderRuleList(allowList, settings.allowList || [], 'allow');
+    await renderRuleList(blockList, settings.blockList || [], 'block');
   }
 
   // 渲染规则列表
-  function renderRuleList(container, rules, type) {
+  async function renderRuleList(container, rules, type) {
     if (rules.length === 0) {
-      container.innerHTML = '<div class="empty-rules">暂无规则</div>';
+      const emptyText = await window.LuminaI18n.t('options.noRules', currentLang) || 'No rules';
+      container.innerHTML = `<div class="empty-rules">${emptyText}</div>`;
       return;
     }
     
@@ -72,7 +109,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 保存设置
   async function saveSettings() {
     await chrome.storage.local.set({ settings });
-    showStatus('设置已保存');
+    const savedText = await window.LuminaI18n.t('options.saved', currentLang);
+    showStatus(savedText);
   }
 
   // 显示状态
@@ -126,7 +164,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!settings.allowList.includes(value)) {
       settings.allowList.push(value);
       await saveSettings();
-      renderRuleList(allowList, settings.allowList, 'allow');
+      await renderRuleList(allowList, settings.allowList, 'allow');
     }
     
     allowInput.value = '';
@@ -141,7 +179,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!settings.blockList.includes(value)) {
       settings.blockList.push(value);
       await saveSettings();
-      renderRuleList(blockList, settings.blockList, 'block');
+      await renderRuleList(blockList, settings.blockList, 'block');
     }
     
     blockInput.value = '';
@@ -166,10 +204,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     if (type === 'allow') {
       settings.allowList.splice(index, 1);
-      renderRuleList(allowList, settings.allowList, 'allow');
+      await renderRuleList(allowList, settings.allowList, 'allow');
     } else {
       settings.blockList.splice(index, 1);
-      renderRuleList(blockList, settings.blockList, 'block');
+      await renderRuleList(blockList, settings.blockList, 'block');
     }
     
     await saveSettings();
@@ -177,13 +215,31 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 清除数据
   clearDataBtn.addEventListener('click', async () => {
-    const confirmed = confirm('确定要清除所有高亮数据吗？此操作不可恢复！');
+    const confirmText = await window.LuminaI18n.t('options.clearDataConfirm', currentLang);
+    const confirmed = confirm(confirmText);
     if (!confirmed) return;
     
     await chrome.storage.local.remove('highlights');
-    showStatus('数据已清除');
+    const clearedText = await window.LuminaI18n.t('options.dataCleared', currentLang) || 'Data cleared';
+    showStatus(clearedText);
   });
 
+  // 语言切换
+  if (langBtn) {
+    langBtn.addEventListener('click', async () => {
+      const newLang = currentLang === 'en' ? 'zh' : 'en';
+      await changeLanguage(newLang);
+    });
+  }
+
+  // 语言选择器
+  if (languageSelect) {
+    languageSelect.addEventListener('change', async (e) => {
+      await changeLanguage(e.target.value);
+    });
+  }
+
   // 初始加载
+  await loadLanguage();
   await loadSettings();
 });

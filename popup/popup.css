@@ -41,6 +41,12 @@ body {
   overflow: hidden;
 }
 
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
 .popup-header::before {
   content: '';
   position: absolute;
@@ -67,7 +73,8 @@ body {
   z-index: 1;
 }
 
-.settings-btn {
+.settings-btn,
+.lang-btn {
   width: 32px;
   height: 32px;
   border: none;
@@ -79,12 +86,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  color: #fff;
   transition: all 0.2s ease;
   position: relative;
   z-index: 1;
 }
 
-.settings-btn:hover {
+.settings-btn:hover,
+.lang-btn:hover {
   background: rgba(255, 255, 255, 0.25);
   transform: rotate(30deg);
 }

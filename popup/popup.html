@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,30 +11,34 @@
     <!-- 头部 -->
     <header class="popup-header">
       <h1 class="popup-title">Lumina</h1>
-      <button class="settings-btn" id="settingsBtn" title="设置">⚙️</button>
+      <div class="header-actions">
+        <button class="lang-btn" id="langBtn" title="Language">🌐</button>
+        <button class="settings-btn" id="settingsBtn" title="Settings">⚙️</button>
+      </div>
     </header>
 
     <!-- 搜索框 -->
     <div class="search-container">
-      <input type="text" id="searchInput" class="search-input" placeholder="🔍 搜索高亮...">
+      <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search highlights...">
     </div>
 
     <!-- 高亮列表 -->
     <div class="highlight-list" id="highlightList">
       <div class="empty-state" id="emptyState">
         <div class="empty-icon">📝</div>
-        <p>还没有高亮</p>
-        <p class="empty-hint">选择网页上的文本开始标记</p>
+        <p data-i18n="popup.emptyState">No highlights yet</p>
+        <p class="empty-hint" data-i18n="popup.emptyHint">Select text on a webpage to start marking</p>
       </div>
     </div>
 
     <!-- 底部统计 -->
     <footer class="popup-footer">
-      <span id="statsText">共 0 个高亮</span>
+      <span id="statsText" data-i18n="popup.stats">Total 0 highlights</span>
     </footer>
   </div>
 
   <script src="../utils/storage.js"></script>
+  <script src="../utils/i18n.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
